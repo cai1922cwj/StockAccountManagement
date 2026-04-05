@@ -1,0 +1,34 @@
+{% extends "account_management/base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> 确认删除</h4>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-trash-alt fa-5x text-danger mb-4"></i>
+                <h5>确定要删除以下{{ object_type }}吗？</h5>
+                <div class="alert alert-warning mt-3">
+                    <strong>{{ object.title }}</strong>
+                    {% if object.publish_date %}
+                    <br><small>发布时间: {{ object.publish_date|date:"Y-m-d H:i" }}</small>
+                    {% endif %}
+                </div>
+                <p class="text-muted">此操作不可恢复，请谨慎操作！</p>
+                
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="fas fa-check"></i> 确认删除
+                    </button>
+                </form>
+                <a href="{% url cancel_url %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-times"></i> 取消
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

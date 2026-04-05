@@ -1,0 +1,103 @@
+{% extends "account_management/base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+
+        
+        <div class="chart-container mt-4">
+            <h4>前19名持有人总持有量对比</h4>
+            <div id="chart-total"></div>
+        </div>
+    </div>
+    <!-- 在首页的侧边栏或适当位置添加 -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-chart-line"></i> 快速股票查询</h6>
+    </div>
+    <div class="card-body">
+        <div class="input-group input-group-sm mb-2">
+            <input type="text" class="form-control" placeholder="股票代码" id="quickStockCode">
+            <button class="btn btn-outline-primary" type="button" id="quickSearch">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 首页快速股票查询
+    document.addEventListener('DOMContentLoaded', function() {
+        const quickSearchBtn = document.getElementById('quickSearch');
+        const quickStockCode = document.getElementById('quickStockCode');
+
+        quickSearchBtn.addEventListener('click', function() {
+            const stockCode = quickStockCode.value.trim();
+            if (stockCode) {
+                window.location.href = `{% url 'stock_quotes' %}?code=${stockCode}`;
+            }
+        });
+
+        quickStockCode.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                quickSearchBtn.click();
+            }
+        });
+
+        // 如果有URL参数，自动填充
+        const urlParams = new URLSearchParams(window.location.search);
+        const codeParam = urlParams.get('code');
+        if (codeParam) {
+            quickStockCode.value = codeParam;
+        }
+    });
+</script>
+    <div class="col-md-0">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-newspaper"></i> 企业动态新闻</h5>
+            </div>
+            <div class="card-body">
+                {% for news in news_list %}
+                    <div class="news-item">
+                        <h6>{{ news.title }}</h6>
+                        <p class="small text-muted">{{ news.publish_date|date:"Y-m-d H:i" }}</p>
+                        <p class="small">{{ news.content|truncatewords:15 }}</p>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">暂无新闻</p>
+                {% endfor %}
+                
+                <a href="{% url 'company_news' %}" class="btn btn-sm btn-outline-primary mt-2">更多新闻</a>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> 快速图表</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-sm btn-outline-primary w-100 mb-2" onclick="loadChart('total')">
+                    总持有量图表
+                </button>
+                <button class="btn btn-sm btn-outline-success w-100 mb-2" onclick="loadChart('ratio')">
+                    持有比例图表
+                </button>
+                <button class="btn btn-sm btn-outline-info w-100 mb-2" onclick="loadChart('normal')">
+                    普通账户图表
+                </button>
+                <button class="btn btn-sm btn-outline-warning w-100" onclick="loadChart('credit')">
+                    信用账户图表
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 页面加载时显示总持有量图表
+    document.addEventListener('DOMContentLoaded', function() {
+        loadChart('total');
+    });
+</script>
+{% endblock %}

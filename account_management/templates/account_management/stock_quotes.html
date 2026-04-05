@@ -1,0 +1,628 @@
+
+{% extends "account_management/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-chart-line"></i> 股票行情实时数据</h4>
+            </div>
+ <!-- 在首页的侧边栏或适当位置添加 -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-chart-line"></i> 快速股票查询</h6>
+    </div>
+    <div class="card-body">
+        <div class="input-group input-group-sm mb-2">
+            <input type="text" class="form-control" placeholder="股票代码" id="quickStockCode">
+            <button class="btn btn-outline-primary" type="button" id="quickSearch">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+        <div class="d-grid gap-1">
+            <a href="{% url 'stock_quotes' %}" class="btn btn-sm btn-outline-info">更多股票行情</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 首页快速股票查询
+    document.addEventListener('DOMContentLoaded', function() {
+        const quickSearchBtn = document.getElementById('quickSearch');
+        const quickStockCode = document.getElementById('quickStockCode');
+
+        quickSearchBtn.addEventListener('click', function() {
+            const stockCode = quickStockCode.value.trim();
+            if (stockCode) {
+                window.location.href = `{% url 'stock_quotes' %}?code=${stockCode}`;
+            }
+        });
+
+        quickStockCode.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                quickSearchBtn.click();
+            }
+        });
+
+        // 如果有URL参数，自动填充
+        const urlParams = new URLSearchParams(window.location.search);
+        const codeParam = urlParams.get('code');
+        if (codeParam) {
+            quickStockCode.value = codeParam;
+        }
+    });
+</script>
+            <div class="card-body">
+                <!-- 股票查询表单 -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="stockCode"
+                                   placeholder="请输入股票代码，例如：600725（云维股份）"
+                                   aria-label="股票代码" value="{{ default_stock_code|default:'' }}">
+                            <button class="btn btn-primary" type="button" id="searchStock">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">
+
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-grid">
+                            <button class="btn btn-outline-secondary" id="refreshData">
+                                <i class="fas fa-sync-alt"></i> 数据
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 股票信息显示 -->
+                <div id="stockInfo" class="d-none">
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-6">
+                                    <h3 id="stockName" class="mb-1">股票名称</h3>
+                                    <h5 id="stockCodeDisplay" class="text-muted">股票代码</h5>
+                                    <small id="dataSource" class="text-info">数据来源：新浪财经</small>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <h2 id="stockPrice" class="mb-1">--</h2>
+                                    <h5 id="stockChange" class="mb-0">
+                                        <span id="changeAmount">--</span>
+                                        <span id="changePercent">--</span>
+                                    </h5>
+                                    <small id="updateTime" class="text-muted">更新时间</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 详细数据 -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-bordered table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th colspan="2" class="text-center">基本数据</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td width="40%"><strong>开盘价</strong></td>
+                                        <td id="openPrice">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>最高价</strong></td>
+                                        <td id="highPrice">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>最低价</strong></td>
+                                        <td id="lowPrice">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>昨收价</strong></td>
+                                        <td id="prevClose">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>成交量</strong></td>
+                                        <td id="volume">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>成交额</strong></td>
+                                        <td id="amount">--</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-bordered table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th colspan="2" class="text-center">五档行情</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td width="40%"><strong>买一</strong></td>
+                                        <td id="buy1">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>买二</strong></td>
+                                        <td id="buy2">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>买三</strong></td>
+                                        <td id="buy3">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>卖一</strong></td>
+                                        <td id="sell1">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>卖二</strong></td>
+                                        <td id="sell2">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>卖三</strong></td>
+                                        <td id="sell3">--</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 完整五档行情 -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">完整五档行情</h6>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="row g-0 text-center">
+                                        <div class="col-md-6 border-end">
+                                            <table class="table table-sm mb-0">
+                                                <thead class="table-success">
+                                                    <tr>
+                                                        <th>买盘</th>
+                                                        <th>价格</th>
+                                                        <th>数量(手)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>买一</td>
+                                                        <td id="buy1DetailPrice">--</td>
+                                                        <td id="buy1DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>买二</td>
+                                                        <td id="buy2DetailPrice">--</td>
+                                                        <td id="buy2DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>买三</td>
+                                                        <td id="buy3DetailPrice">--</td>
+                                                        <td id="buy3DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>买四</td>
+                                                        <td id="buy4DetailPrice">--</td>
+                                                        <td id="buy4DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>买五</td>
+                                                        <td id="buy5DetailPrice">--</td>
+                                                        <td id="buy5DetailVolume">--</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <table class="table table-sm mb-0">
+                                                <thead class="table-danger">
+                                                    <tr>
+                                                        <th>卖盘</th>
+                                                        <th>价格</th>
+                                                        <th>数量(手)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>卖一</td>
+                                                        <td id="sell1DetailPrice">--</td>
+                                                        <td id="sell1DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>卖二</td>
+                                                        <td id="sell2DetailPrice">--</td>
+                                                        <td id="sell2DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>卖三</td>
+                                                        <td id="sell3DetailPrice">--</td>
+                                                        <td id="sell3DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>卖四</td>
+                                                        <td id="sell4DetailPrice">--</td>
+                                                        <td id="sell4DetailVolume">--</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>卖五</td>
+                                                        <td id="sell5DetailPrice">--</td>
+                                                        <td id="sell5DetailVolume">--</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 加载状态 -->
+                <div id="loadingIndicator" class="text-center d-none">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <p class="mt-2">正在获取股票数据...</p>
+                </div>
+
+                <!-- 错误信息 -->
+                <div id="errorMessage" class="alert alert-danger d-none" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="errorText">错误信息</span>
+                </div>
+
+                <!-- 热门股票 -->
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- 股票行情说明 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> 使用说明</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i>
+                        <strong>数据来源：</strong>新浪财经实时行情
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i>
+                        <strong>查询方式：</strong>输入6位股票代码
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i>
+                        <strong>数据延迟：</strong>实时数据，约1-2秒延迟
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i>
+                        <strong>支持市场：</strong>上海、深圳交易所
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i>
+                        <strong>数据包含：</strong>实时价格、五档行情、成交量等
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 市场指数 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> 主要市场指数</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <button class="list-group-item list-group-item-action stock-quick" data-code="000001">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">上证指数</h6>
+                            <small>000001</small>
+                        </div>
+                        <p class="mb-1">上海证券交易所综合股价指数</p>
+                    </button>
+                    <button class="list-group-item list-group-item-action stock-quick" data-code="399001">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">深证成指</h6>
+                            <small>399001</small>
+                        </div>
+                        <p class="mb-1">深圳证券交易所成份股价指数</p>
+                    </button>
+                    <button class="list-group-item list-group-item-action stock-quick" data-code="399006">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">创业板指</h6>
+                            <small>399006</small>
+                        </div>
+                        <p class="mb-1">创业板综合指数</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stock-price-up {
+        color: #dc3545;
+    }
+
+    .stock-price-down {
+        color: #28a745;
+    }
+
+    .stock-change-up {
+        background-color: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    .stock-change-down {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    .stock-quick:hover {
+        transform: translateY(-2px);
+        transition: transform 0.2s;
+    }
+
+    #stockInfo {
+        animation: fadeIn 0.5s;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .table th {
+        font-weight: 600;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchBtn = document.getElementById('searchStock');
+        const refreshBtn = document.getElementById('refreshData');
+        const stockCodeInput = document.getElementById('stockCode');
+        const stockInfo = document.getElementById('stockInfo');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // 查询股票
+        searchBtn.addEventListener('click', function() {
+            const stockCode = stockCodeInput.value.trim();
+            if (stockCode) {
+                fetchStockData(stockCode);
+            } else {
+                showError('请输入股票代码');
+            }
+        });
+
+        // 回车键查询
+        stockCodeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchBtn.click();
+            }
+        });
+
+        // 刷新数据
+        refreshBtn.addEventListener('click', function() {
+            const stockCode = stockCodeInput.value.trim();
+            if (stockCode) {
+                fetchStockData(stockCode);
+            } else {
+                showError('请先输入股票代码');
+            }
+        });
+
+        // 快速选择股票
+        document.querySelectorAll('.stock-quick').forEach(button => {
+            button.addEventListener('click', function() {
+                const stockCode = this.getAttribute('data-code');
+                stockCodeInput.value = stockCode;
+                fetchStockData(stockCode);
+            });
+        });
+
+        // 获取股票数据
+        function fetchStockData(stockCode) {
+            showLoading();
+            hideError();
+            hideStockInfo();
+
+            const formData = new FormData();
+            formData.append('stock_code', stockCode);
+
+            fetch('/stock/get-data/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    displayStockData(data);
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showError('网络错误，请稍后重试');
+                console.error('Error:', error);
+            });
+        }
+
+        // 显示股票数据
+        function displayStockData(data) {
+            // 更新基本信息
+            document.getElementById('stockName').textContent = data.name || '未知';
+            document.getElementById('stockCodeDisplay').textContent = data.code;
+            document.getElementById('dataSource').textContent = `数据来源：${data.source === 'sina' ? '新浪财经' : data.source === 'tencent' ? '腾讯财经' : '搜狐证券'}`;
+
+            // 更新价格和涨跌幅
+            const price = parseFloat(data.price) || 0;
+            const change = parseFloat(data.change) || 0;
+            const changePercent = parseFloat(data.change_percent) || 0;
+
+            document.getElementById('stockPrice').textContent = price.toFixed(2);
+            document.getElementById('changeAmount').textContent = (change >= 0 ? '+' : '') + change.toFixed(2);
+            document.getElementById('changePercent').textContent = (changePercent >= 0 ? '+' : '') + changePercent.toFixed(2) + '%';
+
+            // 设置价格颜色
+            const priceColorClass = change >= 0 ? 'stock-price-up' : 'stock-price-down';
+            const changeColorClass = change >= 0 ? 'stock-change-up' : 'stock-change-down';
+
+            document.getElementById('stockPrice').className = `mb-1 ${priceColorClass}`;
+            document.getElementById('stockChange').innerHTML = `
+                <span class="${changeColorClass}">
+                    ${(change >= 0 ? '+' : '') + change.toFixed(2)}
+                    (${(changePercent >= 0 ? '+' : '') + changePercent.toFixed(2)}%)
+                </span>
+            `;
+
+            // 更新基本数据
+            document.getElementById('openPrice').textContent = (parseFloat(data.open) || 0).toFixed(2);
+            document.getElementById('highPrice').textContent = (parseFloat(data.high) || 0).toFixed(2);
+            document.getElementById('lowPrice').textContent = (parseFloat(data.low) || 0).toFixed(2);
+            document.getElementById('prevClose').textContent = (parseFloat(data.close) || 0).toFixed(2);
+            document.getElementById('volume').textContent = formatNumber(data.volume);
+            document.getElementById('amount').textContent = formatAmount(data.amount);
+
+            // 更新五档行情
+            if (data.source === 'sina') {
+                // 新浪数据包含完整的五档行情
+                document.getElementById('buy1').textContent = `${data.buy1_price.toFixed(2)} (${formatNumber(data.buy1_volume)})`;
+                document.getElementById('buy2').textContent = `${data.buy2_price.toFixed(2)} (${formatNumber(data.buy2_volume)})`;
+                document.getElementById('buy3').textContent = `${data.buy3_price.toFixed(2)} (${formatNumber(data.buy3_volume)})`;
+
+                document.getElementById('sell1').textContent = `${data.sell1_price.toFixed(2)} (${formatNumber(data.sell1_volume)})`;
+                document.getElementById('sell2').textContent = `${data.sell2_price.toFixed(2)} (${formatNumber(data.sell2_volume)})`;
+                document.getElementById('sell3').textContent = `${data.sell3_price.toFixed(2)} (${formatNumber(data.sell3_volume)})`;
+
+                // 完整五档行情
+                document.getElementById('buy1DetailPrice').textContent = data.buy1_price.toFixed(2);
+                document.getElementById('buy1DetailVolume').textContent = formatNumber(data.buy1_volume);
+                document.getElementById('buy2DetailPrice').textContent = data.buy2_price.toFixed(2);
+                document.getElementById('buy2DetailVolume').textContent = formatNumber(data.buy2_volume);
+                document.getElementById('buy3DetailPrice').textContent = data.buy3_price.toFixed(2);
+                document.getElementById('buy3DetailVolume').textContent = formatNumber(data.buy3_volume);
+                document.getElementById('buy4DetailPrice').textContent = data.buy4_price.toFixed(2);
+                document.getElementById('buy4DetailVolume').textContent = formatNumber(data.buy4_volume);
+                document.getElementById('buy5DetailPrice').textContent = data.buy5_price.toFixed(2);
+                document.getElementById('buy5DetailVolume').textContent = formatNumber(data.buy5_volume);
+
+                document.getElementById('sell1DetailPrice').textContent = data.sell1_price.toFixed(2);
+                document.getElementById('sell1DetailVolume').textContent = formatNumber(data.sell1_volume);
+                document.getElementById('sell2DetailPrice').textContent = data.sell2_price.toFixed(2);
+                document.getElementById('sell2DetailVolume').textContent = formatNumber(data.sell2_volume);
+                document.getElementById('sell3DetailPrice').textContent = data.sell3_price.toFixed(2);
+                document.getElementById('sell3DetailVolume').textContent = formatNumber(data.sell3_volume);
+                document.getElementById('sell4DetailPrice').textContent = data.sell4_price.toFixed(2);
+                document.getElementById('sell4DetailVolume').textContent = formatNumber(data.sell4_volume);
+                document.getElementById('sell5DetailPrice').textContent = data.sell5_price.toFixed(2);
+                document.getElementById('sell5DetailVolume').textContent = formatNumber(data.sell5_volume);
+
+                // 更新时间
+                const updateTime = `${data.date} ${data.time}`;
+                document.getElementById('updateTime').textContent = `更新时间: ${updateTime}`;
+            } else {
+                // 其他数据源可能不包含五档行情
+                document.getElementById('buy1').textContent = '--';
+                document.getElementById('buy2').textContent = '--';
+                document.getElementById('buy3').textContent = '--';
+                document.getElementById('sell1').textContent = '--';
+                document.getElementById('sell2').textContent = '--';
+                document.getElementById('sell3').textContent = '--';
+
+                const now = new Date();
+                document.getElementById('updateTime').textContent = `更新时间: ${now.toLocaleString()}`;
+            }
+
+            // 显示股票信息
+            showStockInfo();
+        }
+
+        // 格式化数字（添加千位分隔符）
+        function formatNumber(num) {
+            if (!num || num === 0) return '--';
+            return parseInt(num).toLocaleString();
+        }
+
+        // 格式化金额（转换为亿元）
+        function formatAmount(amount) {
+            if (!amount || amount === 0) return '--';
+            if (amount >= 100000000) {
+                return (amount / 100000000).toFixed(2) + '亿元';
+            } else if (amount >= 10000) {
+                return (amount / 10000).toFixed(2) + '万元';
+            } else {
+                return amount.toFixed(2) + '元';
+            }
+        }
+
+        // 显示/隐藏函数
+        function showLoading() {
+            loadingIndicator.classList.remove('d-none');
+        }
+
+        function hideLoading() {
+            loadingIndicator.classList.add('d-none');
+        }
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            errorMessage.classList.remove('d-none');
+        }
+
+        function hideError() {
+            errorMessage.classList.add('d-none');
+        }
+
+        function showStockInfo() {
+            stockInfo.classList.remove('d-none');
+        }
+
+        function hideStockInfo() {
+            stockInfo.classList.add('d-none');
+        }
+        
+        // 页面加载时检查URL参数
+        const urlParams = new URLSearchParams(window.location.search);
+        const codeParam = urlParams.get('code');
+        if (codeParam) {
+            stockCodeInput.value = codeParam;
+            fetchStockData(codeParam);
+        } else if (stockCodeInput.value) {
+            // 如果有默认值，自动查询
+            fetchStockData(stockCodeInput.value);
+        } else {
+            // 默认查询一个股票
+            setTimeout(() => {
+                stockCodeInput.value = '600000';
+                fetchStockData('600000');
+            }, 500);
+        }
+    });
+</script>
+{% endblock %}

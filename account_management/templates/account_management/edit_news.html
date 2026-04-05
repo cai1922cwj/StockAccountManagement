@@ -1,0 +1,116 @@
+{% extends "account_management/base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> 编辑新闻</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">新闻标题</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.title.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.content.id_for_label }}" class="form-label">新闻内容</label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.content.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                {{ form.is_active.label }}
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'company_news' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> 返回列表
+                        </a>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> 更新新闻
+                            </button>
+                            <a href="{% url 'delete_news' news.id %}" class="btn btn-danger" 
+                               onclick="return confirm('确定要删除这条新闻吗？')">
+                                <i class="fas fa-trash"></i> 删除
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 新闻预览 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-eye"></i> 新闻预览</h5>
+            </div>
+            <div class="card-body">
+                <h4 id="preview-title">{{ form.instance.title|default:"新闻标题" }}</h4>
+                <p class="text-muted">发布时间: {{ form.instance.publish_date|date:"Y年m月d日 H:i"|default:"当前时间" }}</p>
+                <div id="preview-content" class="news-content">
+                    {{ form.instance.content|default:"新闻内容将在这里显示"|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .news-content {
+        line-height: 1.6;
+        font-size: 16px;
+    }
+</style>
+
+<script>
+    // 实时预览
+    document.getElementById('id_title').addEventListener('input', function() {
+        document.getElementById('preview-title').textContent = this.value || '新闻标题';
+    });
+
+    document.getElementById('id_content').addEventListener('input', function() {
+        const content = this.value || '新闻内容将在这里显示';
+        // 简单的换行处理
+        const formattedContent = content.replace(/\n/g, '<br>');
+        document.getElementById('preview-content').innerHTML = formattedContent;
+    });
+
+    // 自动调整文本区域高度
+    document.getElementById('id_content').addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+
+    // 初始化高度
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById('id_content');
+        if (textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+        }
+    });
+</script>
+{% endblock %}

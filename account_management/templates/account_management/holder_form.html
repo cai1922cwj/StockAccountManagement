@@ -1,0 +1,227 @@
+{% extends "account_management/base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas {% if form.instance.pk %}fa-edit{% else %}fa-plus{% endif %}"></i> 
+                    {% if form.instance.pk %}编辑持有人信息{% else %}添加新持有人{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.security_abbr.id_for_label }}" class="form-label">
+                                    {{ form.security_abbr.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.security_abbr }}
+                                {% if form.security_abbr.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.security_abbr.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.holder_name.id_for_label }}" class="form-label">
+                                    {{ form.holder_name.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.holder_name }}
+                                {% if form.holder_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.holder_name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.total_holding.id_for_label }}" class="form-label">
+                                    {{ form.total_holding.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.total_holding }}
+                                {% if form.total_holding.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.total_holding.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.holding_ratio.id_for_label }}" class="form-label">
+                                    {{ form.holding_ratio.label }} <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    {{ form.holding_ratio }}
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                {% if form.holding_ratio.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.holding_ratio.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.normal_account_holding.id_for_label }}" class="form-label">
+                                    {{ form.normal_account_holding.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.normal_account_holding }}
+                                {% if form.normal_account_holding.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.normal_account_holding.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.credit_account_holding.id_for_label }}" class="form-label">
+                                    {{ form.credit_account_holding.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.credit_account_holding }}
+                                {% if form.credit_account_holding.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.credit_account_holding.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.contact_address.id_for_label }}" class="form-label">
+                            {{ form.contact_address.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.contact_address }}
+                        {% if form.contact_address.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.contact_address.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                            {{ form.phone_number.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.phone_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'holder_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> 返回列表
+                        </a>
+                        <div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> {% if form.instance.pk %}更新信息{% else %}添加持有人{% endif %}
+                            </button>
+                            {% if form.instance.pk %}
+                            <a href="{% url 'holder_delete' form.instance.pk %}" class="btn btn-danger" 
+                               onclick="return confirm('确定要删除这条记录吗？')">
+                                <i class="fas fa-trash"></i> 删除
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 数据验证提示 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> 填写说明</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> 所有带 <span class="text-danger">*</span> 的字段为必填项</li>
+                    <li><i class="fas fa-check text-success"></i> 持有数量应为正整数</li>
+                    <li><i class="fas fa-check text-success"></i> 持有比例应为0-100之间的数值</li>
+                    <li><i class="fas fa-check text-success"></i> 普通账户和信用账户持有数量之和应等于总持有数量</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<script>
+    // 自动计算持有比例
+    document.getElementById('id_total_holding').addEventListener('input', calculateRatio);
+    document.getElementById('id_normal_account_holding').addEventListener('input', calculateRatio);
+    document.getElementById('id_credit_account_holding').addEventListener('input', calculateRatio);
+    
+    function calculateRatio() {
+        const totalHolding = parseInt(document.getElementById('id_total_holding').value) || 0;
+        const normalHolding = parseInt(document.getElementById('id_normal_account_holding').value) || 0;
+        const creditHolding = parseInt(document.getElementById('id_credit_account_holding').value) || 0;
+        
+        // 验证普通账户和信用账户之和是否等于总持有数量
+        if (normalHolding + creditHolding !== totalHolding && totalHolding > 0) {
+            document.getElementById('id_normal_account_holding').classList.add('is-invalid');
+            document.getElementById('id_credit_account_holding').classList.add('is-invalid');
+        } else {
+            document.getElementById('id_normal_account_holding').classList.remove('is-invalid');
+            document.getElementById('id_credit_account_holding').classList.remove('is-invalid');
+        }
+        
+        // 计算持有比例（假设总股本为1000万股）
+        const totalShares = 10000000;
+        if (totalHolding > 0 && totalShares > 0) {
+            const ratio = (totalHolding / totalShares) * 100;
+            document.getElementById('id_holding_ratio').value = ratio.toFixed(2);
+        }
+    }
+</script>
+{% endblock %}

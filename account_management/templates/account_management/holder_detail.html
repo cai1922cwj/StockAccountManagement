@@ -1,0 +1,138 @@
+{% extends "account_management/base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-user"></i> 持有人详细信息</h4>
+                <div>
+                    <a href="{% url 'holder_edit' holder.pk %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> 编辑
+                    </a>
+                    <a href="{% url 'holder_list' %}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> 返回列表
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th width="40%">证券简称</th>
+                                <td>{{ holder.security_abbr }}</td>
+                            </tr>
+                            <tr>
+                                <th>持有人名称</th>
+                                <td>{{ holder.holder_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>总持有数量</th>
+                                <td class="fw-bold text-primary">{{ holder.total_holding|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <th>持有比例</th>
+                                <td>
+                                    <span class="badge {% if holder.holding_ratio > 5 %}bg-danger{% else %}bg-info{% endif %}">
+                                        {{ holder.holding_ratio|floatformat:2 }}%
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th width="40%">普通账户持有</th>
+                                <td>{{ holder.normal_account_holding|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <th>信用账户持有</th>
+                                <td>{{ holder.credit_account_holding|floatformat:0 }}</td>
+                            </tr>
+                            <tr>
+                                <th>联系电话</th>
+                                <td>{{ holder.phone_number }}</td>
+                            </tr>
+                            <tr>
+                                <th>最后更新</th>
+                                <td>{{ holder.updated_at|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <strong>通讯地址：</strong>
+                    <p class="border p-2 rounded">{{ holder.contact_address }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- 持有比例图表 -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> 账户类型分布</h5>
+            </div>
+            <div class="card-body">
+                <div id="accountDistributionChart"></div>
+            </div>
+        </div>
+        
+        <!-- 操作记录 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> 操作记录</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-plus text-success"></i> 
+                        <small>创建时间: {{ holder.created_at|date:"Y-m-d H:i" }}</small>
+                    </li>
+                    <li>
+                        <i class="fas fa-edit text-warning"></i> 
+                        <small>最后更新: {{ holder.updated_at|date:"Y-m-d H:i" }}</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 绘制账户类型分布饼图
+    document.addEventListener('DOMContentLoaded', function() {
+        const normalHolding = {{ holder.normal_account_holding }};
+        const creditHolding = {{ holder.credit_account_holding }};
+        const totalHolding = {{ holder.total_holding }};
+        
+        // 使用Chart.js绘制图表（需要引入Chart.js库）
+        const ctx = document.getElementById('accountDistributionChart').getContext('2d');
+        
+        // 简单的HTML图表（实际应用中应使用Chart.js等库）
+        const chartHtml = `
+            <div class="text-center">
+                <div class="d-flex justify-content-around mb-2">
+                    <span class="badge bg-primary">普通账户: ${((normalHolding/totalHolding)*100).toFixed(1)}%</span>
+                    <span class="badge bg-warning">信用账户: ${((creditHolding/totalHolding)*100).toFixed(1)}%</span>
+                </div>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar bg-primary" role="progressbar" 
+                         style="width: ${(normalHolding/totalHolding)*100}%">
+                    </div>
+                    <div class="progress-bar bg-warning" role="progressbar" 
+                         style="width: ${(creditHolding/totalHolding)*100}%">
+                    </div>
+                </div>
+                <small class="text-muted">普通账户: ${normalHolding.toLocaleString()} | 信用账户: ${creditHolding.toLocaleString()}</small>
+            </div>
+        `;
+        
+        document.getElementById('accountDistributionChart').innerHTML = chartHtml;
+    });
+</script>
+{% endblock %}

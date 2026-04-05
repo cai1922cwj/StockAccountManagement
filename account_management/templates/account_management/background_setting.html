@@ -1,0 +1,266 @@
+{% extends "account_management/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-image"></i> 背景设置</h4>
+            </div>
+            <div class="card-body">
+                <!-- 当前背景状态 -->
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle"></i> 当前背景设置</h5>
+                    <p>当前使用的背景: <strong>{{ active_background.name|default:"默认背景" }}</strong></p>
+                    {% if active_background %}
+                    <div class="mt-2">
+                        <img src="{{ active_background.image.url }}" alt="{{ active_background.name }}" 
+                             class="img-thumbnail" style="max-height: 200px;">
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- 上传新背景 -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-upload"></i> 上传新背景图片</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" enctype="multipart/form-data" id="uploadForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="upload">
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">背景名称</label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.image.id_for_label }}" class="form-label">背景图片</label>
+                                <div class="input-group">
+                                    {{ form.image }}
+                                </div>
+                                {% if form.image.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.image.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <div class="form-text">支持 JPG、PNG 格式的图片，建议尺寸 1920x1080</div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> 上传背景
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 背景列表 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-list"></i> 背景图片列表</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if backgrounds %}
+                        <div class="row">
+                            {% for background in backgrounds %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card {% if background.is_active %}border-primary{% endif %}">
+                                    <img src="{{ background.image.url }}" class="card-img-top" 
+                                         alt="{{ background.name }}" style="height: 150px; object-fit: cover;">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ background.name }}</h6>
+                                        <p class="card-text small text-muted">
+                                            上传时间: {{ background.created_at|date:"Y-m-d H:i" }}
+                                        </p>
+                                        <div class="d-flex justify-content-between">
+                                            {% if background.is_active %}
+                                            <span class="badge bg-success">当前使用</span>
+                                            {% else %}
+                                            <form method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="activate">
+                                                <input type="hidden" name="background_id" value="{{ background.id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-check"></i> 设为背景
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            <form method="post" class="d-inline"
+                                                  onsubmit="return confirm('确定要删除这个背景吗？')">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="background_id" value="{{ background.id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i> 删除
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-image fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">暂无背景图片</p>
+                            <p class="text-muted">请上传背景图片以自定义系统外观</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 预设背景 -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-palette"></i> 预设背景</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="card">
+                                    <div class="bg-primary" style="height: 100px; border-radius: 5px 5px 0 0;"></div>
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">蓝色主题</h6>
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="preset">
+                                            <input type="hidden" name="preset_type" value="blue">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                应用此背景
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card">
+                                    <div class="bg-gradient"
+                                         style="height: 100px; border-radius: 5px 5px 0 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">渐变主题</h6>
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="preset">
+                                            <input type="hidden" name="preset_type" value="gradient">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                应用此背景
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card">
+                                    <div class="bg-dark" style="height: 100px; border-radius: 5px 5px 0 0;"></div>
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">深色主题</h6>
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="preset">
+                                            <input type="hidden" name="preset_type" value="dark">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                应用此背景
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card">
+                                    <div class="bg-light" style="height: 100px; border-radius: 5px 5px 0 0;"></div>
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">浅色主题</h6>
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="preset">
+                                            <input type="hidden" name="preset_type" value="light">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                应用此背景
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .card-img-top {
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<script>
+    // 图片预览功能
+    document.getElementById('id_image').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // 创建预览元素
+                let preview = document.getElementById('image-preview');
+                if (!preview) {
+                    preview = document.createElement('div');
+                    preview.id = 'image-preview';
+                    preview.className = 'mt-3';
+                    document.querySelector('#uploadForm').appendChild(preview);
+                }
+
+                preview.innerHTML = `
+                    <div class="alert alert-info">
+                        <h6>图片预览</h6>
+                        <img src="${e.target.result}" class="img-thumbnail" style="max-height: 200px;">
+                        <div class="mt-2">
+                            <small class="text-muted">文件名: ${file.name}</small><br>
+                            <small class="text-muted">大小: ${(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                        </div>
+                    </div>
+                `;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 表单提交确认
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 处理中...';
+            }
+        });
+    });
+</script>
+{% endblock %}
